@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ứng Dụng Trắc Nghiệm Bằng Ảnh - Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS ĐÃ ĐƯỢC NÂNG CẤP CHUYÊN NGHIỆP HƠN */
+        :root {
+            --primary-color: #4361ee;
+            --primary-hover: #3a53d0;
+            --success-color: #2ecc71;
+            --success-hover: #27ae60;
+            --danger-color: #e74c3c;
+            --danger-hover: #c0392b;
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-main: #333333;
+            --text-muted: #666666;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 650px;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-top: 0;
+            font-size: 28px;
+            border-bottom: 2px solid #eef0f5;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            color: var(--text-main);
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        input[type="text"], select, input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            box-sizing: border-box;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            cursor: pointer;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+        }
+        .btn-success:hover {
+            background-color: var(--success-hover);
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            width: auto;
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+        .btn-danger:hover {
+            background-color: var(--danger-hover);
+        }
+
+        /* Khu vực dán ảnh */
+        .paste-area {
+            border: 2px dashed #a0abcb;
+            padding: 30px 20px;
+            text-align: center;
+            color: var(--text-muted);
+            border-radius: 8px;
+            background-color: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        .paste-area:focus, .paste-area:hover {
+            outline: none;
+            border-color: var(--primary-color);
+            background-color: #f1f4ff;
+        }
+
+        #image-preview {
+            max-width: 100%;
+            max-height: 250px;
+            margin-top: 15px;
+            display: none;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            object-fit: contain;
+        }
+
+        /* Danh sách câu hỏi */
+        .question-list-container {
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 5px;
+            margin-bottom: 20px;
+        }
+        .question-item {
+            background: #f8f9fa;
+            border: 1px solid #eef0f5;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s;
+        }
+        .question-item:hover {
+            transform: translateX(5px);
+            border-color: #d1d6e6;
+        }
+        .question-image-preview {
+            max-width: 120px;
+            max-height: 80px;
+            border-radius: 4px;
+            margin-top: 8px;
+            object-fit: cover;
+        }
+
+        /* Khu vực làm bài */
+        .quiz-image {
+            width: 100%;
+            max-height: 350px;
+            object-fit: contain;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            background: #f8f9fa;
+            padding: 10px;
+            box-sizing: border-box;
+            border: 1px solid #eee;
+        }
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* Chia làm 2 cột */
+            gap: 15px;
+        }
+        .option-btn {
+            background-color: white;
+            color: var(--text-main);
+            border: 2px solid #eef0f5;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .option-btn:hover {
+            border-color: var(--primary-color);
+            background-color: #f1f4ff;
+            color: var(--primary-color);
+        }
+
+        /* Bảng kết quả */
+        .result-box {
+            text-align: center;
+            padding: 30px 0;
+        }
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: #f1f4ff;
+            border: 5px solid var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 0 auto 25px auto;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div id="setup-section">
+        <h1>🔧 Quản Lý Bài Kiểm Tra</h1>
+        
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 25px; border: 1px solid #eee;">
+            <div class="form-group">
+                <label>Loại câu hỏi:</label>
+                <select id="q-type" onchange="toggleInputType()">
+                    <option value="image">Bằng Hình Ảnh</option>
+                    <option value="text">Bằng Chữ</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="image-input-group">
+                <label>Hình ảnh câu hỏi:</label>
+                <input type="file" id="q-image" accept="image/*" onchange="previewSelectedImage()">
+                <div id="paste-area" class="paste-area" tabindex="0">
+                    Nhấp chuột vào đây và nhấn <strong>Ctrl + V</strong> để dán ảnh trực tiếp
+                </div>
+                <center><img id="image-preview" src=""></center>
+            </div>
+
+            <div class="form-group" id="text-input-group" style="display: none;">
+                <label>Nội dung câu hỏi:</label>
+                <input type="text" id="q-text" placeholder="Nhập câu hỏi của bạn vào đây...">
+            </div>
+
+            <div class="form-group">
+                <label>Đáp án đúng:</label>
+                <select id="q-answer">
+                    <option value="A">Đáp án A</option>
+                    <option value="B">Đáp án B</option>
+                    <option value="C">Đáp án C</option>
+                    <option value="D">Đáp án D</option>
+                </select>
+            </div>
+
+            <button class="btn-success" onclick="addQuestion()">+ Thêm Câu Hỏi</button>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2>📚 Ngân hàng câu hỏi (<span id="q-count">0</span>)</h2>
+            <button class="btn-danger" style="padding: 5px 10px; font-size: 12px;" onclick="deleteAllQuestions()">Xóa tất cả</button>
+        </div>
+        
+        <div class="question-list-container" id="question-list">
+            </div>
+
+        <button onclick="startQuiz()" style="margin-top: 10px; padding: 15px; font-size: 18px;">🚀 Bắt Đầu Luyện Tập</button>
+    </div>
+
+    <div id="quiz-section" style="display: none;">
+        <h1>Câu hỏi <span id="current-q-num">1</span> / <span id="total-q-num">0</span></h1>
+        
+        <div id="quiz-content"></div>
+
+        <div class="options-container">
+            <button class="option-btn" onclick="submitAnswer('A')">A</button>
+            <button class="option-btn" onclick="submitAnswer('B')">B</button>
+            <button class="option-btn" onclick="submitAnswer('C')">C</button>
+            <button class="option-btn" onclick="submitAnswer('D')">D</button>
+        </div>
+        
+        <button class="btn-danger" style="margin-top: 30px; width: 100%;" onclick="quitQuiz()">Thoát bài làm</button>
+    </div>
+
+    <div id="result-section" class="result-box" style="display: none;">
+        <h1>🎉 Hoàn Thành!</h1>
+        <div class="score-circle">
+            <span id="score-display">0</span> / <span id="total-display">0</span>
+        </div>
+        <h3 id="feedback-msg" style="color: var(--text-muted); margin-bottom: 30px;">Làm tốt lắm!</h3>
+        <button onclick="restartApp()">Quay lại màn hình chính</button>
+    </div>
+
+</div>
+
+<script>
+    let questions = [];
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let currentImageData = null; 
+
+    // --- HÀM TẢI DỮ LIỆU TỪ TRÌNH DUYỆT (LOCAL STORAGE) ---
+    function loadSavedQuestions() {
+        // Lấy chuỗi dữ liệu đã lưu bằng từ khóa 'quizData'
+        const savedData = localStorage.getItem('quizData');
+        if (savedData) {
+            // Dịch ngược chuỗi thành mảng danh sách câu hỏi
+            questions = JSON.parse(savedData);
+            updateQuestionList();
+        }
+    }
+
+    // --- HÀM LƯU DỮ LIỆU VÀO TRÌNH DUYỆT ---
+    function saveQuestionsToStorage() {
+        try {
+            // Biến mảng thành chuỗi và lưu vào trình duyệt
+            localStorage.setItem('quizData', JSON.stringify(questions));
+        } catch (e) {
+            alert("Bộ nhớ trình duyệt đã đầy! Hãy xóa bớt câu hỏi cũ để lưu câu mới.");
+        }
+    }
+
+    // GỌI HÀM TẢI DỮ LIỆU NGAY KHI TRANG WEB VỪA MỞ LÊN
+    window.onload = function() {
+        loadSavedQuestions();
+    };
+
+
+    // --- XỬ LÝ SỰ KIỆN DÁN ẢNH (CTRL + V) ---
+    document.getElementById('paste-area').addEventListener('paste', function(e) {
+        e.preventDefault(); 
+        const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+        
+        for (let index in items) {
+            const item = items[index];
+            if (item.kind === 'file') {
+                const blob = item.getAsFile();
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    currentImageData = event.target.result; 
+                    showPreview(currentImageData); 
+                };
+                reader.readAsDataURL(blob);
+            }
+        }
+    });
+
+    function showPreview(dataUrl) {
+        const imgPreview = document.getElementById('image-preview');
+        imgPreview.src = dataUrl;
+        imgPreview.style.display = 'block'; 
+        document.getElementById('paste-area').innerHTML = '<span style="color: var(--success-color); font-weight: bold;">✓ Đã nhận ảnh!</span> Nhấn Ctrl+V để đổi ảnh khác.';
+    }
+
+    function previewSelectedImage() {
+        const fileInput = document.getElementById('q-image');
+        if (fileInput.files.length > 0) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                currentImageData = e.target.result;
+                showPreview(currentImageData);
+            };
+            reader.readAsDataURL(fileInput.files[0]);
+        }
+    }
+
+    // --- CÁC HÀM QUẢN LÝ CÂU HỎI ---
+
+    function toggleInputType() {
+        const type = document.getElementById('q-type').value;
+        if (type === 'image') {
+            document.getElementById('image-input-group').style.display = 'block';
+            document.getElementById('text-input-group').style.display = 'none';
+        } else {
+            document.getElementById('image-input-group').style.display = 'none';
+            document.getElementById('text-input-group').style.display = 'block';
+        }
+    }
+
+    function addQuestion() {
+        const type = document.getElementById('q-type').value;
+        const correctAnswer = document.getElementById('q-answer').value;
+
+        if (type === 'image') {
+            if (!currentImageData) {
+                alert("Vui lòng tải lên hoặc dán một hình ảnh!");
+                return;
+            }
+            questions.push({ type: 'image', content: currentImageData, answer: correctAnswer });
+            resetImageInput(); 
+        } else {
+            const textInput = document.getElementById('q-text').value;
+            if (textInput.trim() === "") {
+                alert("Vui lòng nhập nội dung câu hỏi!");
+                return;
+            }
+            questions.push({ type: 'text', content: textInput, answer: correctAnswer });
+            document.getElementById('q-text').value = ""; 
+        }
+
+        // Cập nhật giao diện và LƯU VÀO BỘ NHỚ
+        updateQuestionList();
+        saveQuestionsToStorage();
+    }
+
+    function resetImageInput() {
+        currentImageData = null;
+        document.getElementById('q-image').value = ""; 
+        document.getElementById('image-preview').style.display = 'none';
+        document.getElementById('image-preview').src = "";
+        document.getElementById('paste-area').innerHTML = 'Nhấp chuột vào đây và nhấn <strong>Ctrl + V</strong> để dán ảnh trực tiếp';
+    }
+
+    function updateQuestionList() {
+        const listDiv = document.getElementById('question-list');
+        listDiv.innerHTML = ""; 
+        document.getElementById('q-count').innerText = questions.length;
+
+        if(questions.length === 0) {
+            listDiv.innerHTML = "<p style='text-align:center; color:#999;'>Chưa có câu hỏi nào. Hãy thêm câu hỏi ở trên nhé!</p>";
+            return;
+        }
+
+        questions.forEach((q, index) => {
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'question-item';
+
+            let contentHtml = "";
+            if (q.type === 'image') {
+                contentHtml = `<img src="${q.content}" class="question-image-preview">`;
+            } else {
+                contentHtml = `<div style="margin-top: 8px; font-weight: 500;">"${q.content}"</div>`;
+            }
+
+            itemDiv.innerHTML = `
+                <div style="flex-grow: 1;">
+                    <strong style="color: var(--primary-color);">Câu ${index + 1}:</strong> Đáp án đúng là <strong>${q.answer}</strong><br>
+                    ${contentHtml}
+                </div>
+                <button class="btn-danger" onclick="deleteQuestion(${index})">Xóa</button>
+            `;
+            listDiv.appendChild(itemDiv);
+        });
+    }
+
+    function deleteQuestion(index) {
+        if(confirm("Bạn có chắc chắn muốn xóa câu hỏi này?")) {
+            questions.splice(index, 1); 
+            updateQuestionList();
+            saveQuestionsToStorage(); // Lưu lại sau khi xóa
+        }
+    }
+
+    function deleteAllQuestions() {
+        if(questions.length > 0 && confirm("Bạn có CHẮC CHẮN muốn xóa toàn bộ câu hỏi không? Hành động này không thể hoàn tác!")) {
+            questions = [];
+            updateQuestionList();
+            saveQuestionsToStorage();
+        }
+    }
+
+    // --- CÁC HÀM XỬ LÝ LÀM BÀI THI ---
+
+    function startQuiz() {
+        if (questions.length === 0) {
+            alert("Bạn cần thêm ít nhất 1 câu hỏi để bắt đầu luyện tập!");
+            return;
+        }
+        document.getElementById('setup-section').style.display = 'none';
+        document.getElementById('quiz-section').style.display = 'block';
+        document.getElementById('total-q-num').innerText = questions.length;
+        
+        currentQuestionIndex = 0;
+        score = 0;
+        showQuestion();
+    }
+
+    function showQuestion() {
+        document.getElementById('current-q-num').innerText = currentQuestionIndex + 1;
+        const currentQ = questions[currentQuestionIndex];
+        const contentDiv = document.getElementById('quiz-content');
+
+        if (currentQ.type === 'image') {
+            contentDiv.innerHTML = `<img src="${currentQ.content}" class="quiz-image">`;
+        } else {
+            contentDiv.innerHTML = `<h2 style="text-align: center; padding: 40px 20px; background: #f8f9fa; border-radius: 8px; border: 1px solid #eee;">${currentQ.content}</h2>`;
+        }
+    }
+
+    function submitAnswer(selectedOption) {
+        const currentQ = questions[currentQuestionIndex];
+        if (selectedOption === currentQ.answer) {
+            score++;
+        }
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+            showQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function quitQuiz() {
+        if(confirm("Bạn có muốn thoát bài làm hiện tại? (Điểm số sẽ không được lưu)")) {
+            document.getElementById('quiz-section').style.display = 'none';
+            document.getElementById('setup-section').style.display = 'block';
+        }
+    }
+
+    function showResult() {
+        document.getElementById('quiz-section').style.display = 'none';
+        document.getElementById('result-section').style.display = 'block';
+        document.getElementById('score-display').innerText = score;
+        document.getElementById('total-display').innerText = questions.length;
+
+        // Hiển thị lời chúc tùy theo điểm số
+        const feedback = document.getElementById('feedback-msg');
+        const percentage = score / questions.length;
+        if(percentage === 1) {
+            feedback.innerText = "Tuyệt vời! Bạn đúng 100%!";
+            feedback.style.color = "var(--success-color)";
+        } else if (percentage >= 0.5) {
+            feedback.innerText = "Khá lắm! Cố gắng phát huy nhé!";
+            feedback.style.color = "var(--primary-color)";
+        } else {
+            feedback.innerText = "Cần cố gắng ôn tập thêm nhé!";
+            feedback.style.color = "var(--danger-color)";
+        }
+    }
+
+    function restartApp() {
+        document.getElementById('result-section').style.display = 'none';
+        document.getElementById('setup-section').style.display = 'block';
+        // Lưu ý: Lần này chúng ta KHÔNG xóa mảng questions nữa
+        updateQuestionList();
+    }
+</script>
+
+</body>
+</html>
